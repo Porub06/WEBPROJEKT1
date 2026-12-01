@@ -52,3 +52,25 @@ test("getAll error", async () => {
     expect(res.status).toHaveBeenCalledWith(500);
     expect(res.json).toHaveBeenCalledWith({ error: "Hiba történt a termékek lekérése során." });
 });
+
+test("getById error", async () => {
+    termekModelMock.getById.mockRejectedValue(new Error("Database error"));
+    const res = createResponse();
+
+    await TermekController.getById({ params: { id: 1 } }, res);
+
+    expect(termekModelMock.getById).toHaveBeenCalledTimes(1);
+    expect(res.status).toHaveBeenCalledWith(500);
+    expect(res.json).toHaveBeenCalledWith({ error: "Hiba történt a termék lekérése során." });
+});
+
+test("create error", async () => {
+    termekModelMock.create.mockRejectedValue(new Error("Database error"));
+    const res = createResponse();
+
+    await TermekController.create({ body: { nev: "Keyboard", ar: 100, keszlet: 10 } }, res);
+
+    expect(termekModelMock.create).toHaveBeenCalledTimes(1);
+    expect(res.status).toHaveBeenCalledWith(500);
+    expect(res.json).toHaveBeenCalledWith({ error: "Hiba történt a termék létrehozása során." });
+});
