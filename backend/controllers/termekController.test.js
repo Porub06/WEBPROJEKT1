@@ -1,4 +1,5 @@
 import { expect, jest, test } from "@jest/globals";
+import { beforeEach } from "@jest/globals";
 
 const termekModelMock = {
     getAll: jest.fn(),
@@ -23,17 +24,31 @@ const createResponse = () => {
     return res;
 };
 
+beforeEach(() => {
+    jest.clearAllMocks();
+    jest.spyOn(console, "error").mockImplementation(() => {});
+});
+
 test("Sample test case", async () => {
-    //SETUP
     const products = [{ id: 1, nev: "Keyboard" }];
     termekModelMock.getAll.mockResolvedValue(products);
     const res = createResponse();
 
-    //ACT
     const result = await TermekController.getAll({ params: {} }, res);
     expect(result).toBeUndefined();
 
-    //ASSERT
     expect(termekModelMock.getAll).toHaveBeenCalledTimes(1);
     expect(res.json).toHaveBeenCalledWith(products);
+    expect(res.status).not.toHaveBeenCalled();
+});
+
+test("getAll error", async () => {
+    termekModelMock.getAll.mockRejectedValue(new Error("Database error"));
+    const res = createResponse();
+
+    await TermekController.getAll({ params: {} }, res);
+
+    expect(termekModelMock.getAll).toHaveBeenCalledTimes(1);
+    expect(res.status).toHaveBeenCalledWith(500);
+    expect(res.json).toHaveBeenCalledWith({ error: "Hiba történt a termékek lekérése során." });
 });

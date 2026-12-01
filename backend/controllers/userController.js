@@ -1,6 +1,6 @@
-import userModel from '../models/userModel.js';
-import bcrypt from 'bcrypt';
-import jwt from 'jsonwebtoken';
+import userModel from '../models/userModel.js'; //USERS IMPORTALAS
+import bcrypt from 'bcrypt'; //JELSZOTITKOSITAS
+import jwt from 'jsonwebtoken'; //TOKEN
 
 const UserController = {
     // Összes felhasználó lekérése
