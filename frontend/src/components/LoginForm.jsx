@@ -15,15 +15,17 @@ export default function LoginForm() {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        setError(null);
+        setMessage(null);
+
         try {
-            const response = await api.post('/users/login', formdata);
-            console.log('Login successful:', response.data);
+            await api.post('/users/login', {
+                ...formdata,
+                email: formdata.email.trim(),
+            });
             setMessage('Sikeres bejelentkezés');
-            setError(null);
         } catch (error) {
-            console.error('Login failed:', error.response ? error.response.data : error.message);
-            setError('Sikertelen bejelentkezés');
-            setMessage(null);
+            setError(error.response?.data?.error || 'Nem sikerült bejelentkezni. Ellenőrizd az adatokat, majd próbáld újra.');
         }
     };
 
@@ -33,15 +35,15 @@ export default function LoginForm() {
             <form onSubmit={handleSubmit}>
                 <div className="form-group">
                     <label htmlFor="email">Email:</label>
-                    <input type="email" onChange={handleChange}id="email" name="email" required />
+                    <input type="email" autoComplete="email" onChange={handleChange} id="email" name="email" required />
                 </div>
                 <div className="form-group">
                     <label htmlFor="password">Jelszó:</label>
-                    <input type="password" id="password" name="password" required onChange={handleChange} />
+                    <input type="password" autoComplete="current-password" id="password" name="password" required onChange={handleChange} />
                 </div>
                 <button type="submit">Bejelentkezés</button>
-                {error && <p style={{ color: 'red' }}>{error}</p>}
-                {message && <p style={{ color: 'green' }}>{message}</p>}
+                {error && <p role="alert" style={{ color: 'red' }}>{error}</p>}
+                {message && <p role="status" style={{ color: 'green' }}>{message}</p>}
             </form>
             
         </div>

@@ -9,7 +9,10 @@ const UserModel = {
 
     // Felhasználó lekérése ID alapján
     async getById(id) {
-    const [rows] = await pool.query('SELECT * FROM users WHERE id = ?', [id]);
+    const [rows] = await pool.query(
+      'SELECT id, email, name, phone, profileimage FROM users WHERE id = ?',
+      [id]
+    );
     return rows[0];
   },
 
@@ -22,7 +25,10 @@ const UserModel = {
 
     // Felhasználó lekérése email alapján
     async getByEmail(email) {
-    const [rows] = await pool.query('SELECT * FROM users WHERE email = ?', [email]);
+    const [rows] = await pool.query(
+      'SELECT * FROM users WHERE LOWER(TRIM(email)) = LOWER(TRIM(?))',
+      [email]
+    );
     return rows[0];    
   },
 
@@ -30,6 +36,24 @@ const UserModel = {
     async updateLastLogin(id) {
     const [result] = await pool.query('UPDATE users SET lastlogin = NOW() WHERE id = ?', [id]);
     return result.affectedRows > 0;
+    },
+
+    async updatePassword(id, password) {
+      const [result] = await pool.query('UPDATE users SET password = ? WHERE id = ?', [password, id]);
+      return result.affectedRows > 0;
+    },
+
+    async updateProfile(id, user) {
+      const { name, phone, profileimage } = user;
+      await pool.query(
+        'UPDATE users SET name = ?, phone = ?, profileimage = ? WHERE id = ?',
+        [name, phone, profileimage, id]
+      );
+      const [rows] = await pool.query(
+        'SELECT id, email, name, phone, profileimage FROM users WHERE id = ?',
+        [id]
+      );
+      return rows[0] ?? null;
   }
 
 }

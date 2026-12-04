@@ -8,13 +8,17 @@ export default function RegForm() {
         confirmPassword: '',
         name: '',
         phone: '',
-        profileimage: ''
+        profileimage: null
     });
     const [error, setError] = useState(null);
     const [message, setMessage] = useState(null);
 
     const handleChange = (e) => {
-        setFormData({ ...formdata, [e.target.name]: e.target.value });
+        const { name, type, value, files } = e.target;
+        setFormData((previous) => ({
+            ...previous,
+            [name]: type === 'file' ? files?.[0] ?? null : value,
+        }));
     };
 
     const handleSubmit = async (e) => {
@@ -25,18 +29,29 @@ export default function RegForm() {
             return;
         }
         try {
-            const response = await api.post('/users/', formdata); //backend route: /users/
+            const registrationData = new FormData();
+            registrationData.append('email', formdata.email.trim());
+            registrationData.append('password', formdata.password);
+            registrationData.append('name', formdata.name.trim());
+            registrationData.append('phone', formdata.phone.trim());
+            if (formdata.profileimage) {
+                registrationData.append('profileimage', formdata.profileimage);
+            }
+
+            const response = await api.post('/users/', registrationData, {
+                headers: { 'Content-Type': 'multipart/form-data' },
+            }); //backend route: /users/
             console.log('Registration successful:', response.data);
             setMessage('Sikeres regisztráció');
             setError(null);
         } catch (error) {
             console.error('Registration failed:', error.response ? error.response.data : error.message);
-            if(error.response.status === 400) {
-                setError('Ez az email cím már létezik!');
+            if (error.response?.status === 400) {
+                setError(error.response.data?.error || 'A megadott adatok nem megfelelőek.');
                 setMessage(null);
                 return;
             }
-            setError('Sikertelen regisztráció'+error.response.error);
+            setError(error.response?.data?.error || 'Sikertelen regisztráció. Próbáld újra később.');
             setMessage(null);
         }
     };

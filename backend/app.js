@@ -9,8 +9,9 @@ import path from 'path';
 import cookieParser from 'cookie-parser';
 import logger from 'morgan';
 import { fileURLToPath } from 'url';
-import  'dotenv/config';
+import './config/loadEnv.js';
 import cors from 'cors';
+import multer from 'multer';
 
 //var indexRouter = require('./routes/index');
 //var usersRouter = require('./routes/users');
@@ -36,5 +37,20 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.use('/', indexRouter);
 app.use('/users', usersRouter);
 app.use('/termekek', termekekRouter);
+
+app.use((error, req, res, next) => {
+    if (error instanceof multer.MulterError) {
+        const messages = {
+            LIMIT_FILE_SIZE: "A profilkép legfeljebb 5 MB lehet.",
+            LIMIT_UNEXPECTED_FILE: "Érvénytelen fájlmező vagy túl sok feltöltött fájl.",
+        };
+        return res.status(400).json({
+            error: messages[error.code] ?? "A fájlfeltöltés nem sikerült.",
+        });
+    }
+
+    console.error("Unhandled request error:", error);
+    return res.status(500).json({ error: "Internal Server Error" });
+});
 
 export default app;
